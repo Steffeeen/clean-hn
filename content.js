@@ -4,7 +4,10 @@
   const isList = supportedLists.has(path);
   const isItem = path === "/item";
 
-  if ((!isList && !isItem) || !document.querySelector("#hnmain")) return;
+  if ((!isList && !isItem) || !document.querySelector("#hnmain")) {
+    document.documentElement.classList.remove("mhn-loading");
+    return;
+  }
 
   const themes = new Set(["system", "light", "dark"]);
   const applyTheme = (theme) => {
@@ -14,7 +17,7 @@
       button.setAttribute("aria-pressed", String(button.dataset.theme === selected));
     });
   };
-  applyTheme("system");
+  applyTheme(document.documentElement.dataset.mhnTheme || "system");
   globalThis.chrome?.storage?.local.get({ theme: "system" }, ({ theme }) => applyTheme(theme));
 
   const icon = (name) => {
@@ -227,8 +230,12 @@
 
       head.append(collapse, byline);
 
-      const body = row.querySelector(".commtext")?.cloneNode(true);
-      if (body) body.className = "mhn-comment-body";
+      // Flagged and dead comments have a placeholder but no .commtext element.
+      const body = (row.querySelector(".commtext") || row.querySelector(".comment"))?.cloneNode(true);
+      if (body) {
+        body.className = "mhn-comment-body";
+        body.querySelectorAll(".reply").forEach((reply) => reply.remove());
+      }
       comment.append(head);
       if (body) comment.append(body);
       commentsSection.append(comment);
@@ -295,10 +302,14 @@
   };
 
   const main = isList ? buildList() : buildItem();
-  if (!main) return;
+  if (!main) {
+    document.documentElement.classList.remove("mhn-loading");
+    return;
+  }
 
   document.documentElement.classList.add("modern-hn");
   document.body.prepend(buildHeader());
   document.body.append(main);
   applyTheme(document.documentElement.dataset.mhnTheme);
+  document.documentElement.classList.remove("mhn-loading");
 })();

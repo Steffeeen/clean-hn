@@ -8,6 +8,11 @@
     {
       "matches": ["https://news.ycombinator.com/*"],
       "css": ["styles.css"],
+      "js": ["preload.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://news.ycombinator.com/*"],
       "js": ["content.js"],
       "run_at": "document_end"
     }
